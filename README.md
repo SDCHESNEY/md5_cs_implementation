@@ -12,7 +12,8 @@ Current state:
 - `src/Md5.Core` contains the MD5 engine, padding, state, digest formatting, and parsing helpers
 - `src/Md5.Tui` contains the interactive console application and console adapter abstraction
 - `tests/Md5.Core.Tests` covers RFC vectors, streaming, file hashing, and parsing behavior
-- `tests/Md5.Tui.Tests` covers text, file, hex, Base64, verification, help, and validation flows
+- `tests/Md5.Tui.Tests` covers text, file, hex, Base64, verification, help, validation, and pasted-path normalization flows
+- The repository currently has `27` passing automated tests across the full solution
 
 ## Goals
 
@@ -71,6 +72,17 @@ Completed implementation highlights:
 - Verification mode with normalized digest comparison
 - Metadata-rich result views for text, file, hex, and Base64 inputs
 - Console help/about flow that documents MD5 limitations
+- Pasted file-path normalization for quoted paths and escaped spaces
+- TUI validation for malformed expected digests before comparison
+
+Current automated coverage includes:
+
+- RFC 1321 MD5 vectors and multi-block hashing
+- Stream and file hashing behavior
+- Hex and Base64 parsing success and failure cases
+- Verification match, mismatch, and invalid-expected-digest handling
+- File-path normalization for quoted and escaped-space pasted paths
+- Help/about flow rendering and user guidance
 
 ## Build and Test
 
@@ -83,6 +95,32 @@ dotnet restore
 dotnet build md5_cs_implementation.sln
 dotnet test md5_cs_implementation.sln
 ```
+
+## How to Run
+
+To launch the terminal application from the repository root:
+
+```bash
+dotnet run --project src/Md5.Tui/Md5.Tui.csproj
+```
+
+If you want to build first and then run without rebuilding each time:
+
+```bash
+dotnet build md5_cs_implementation.sln
+dotnet run --project src/Md5.Tui/Md5.Tui.csproj --no-build
+```
+
+When the application starts, the main menu lets you:
+
+- hash text input
+- hash a file path
+- hash binary input from hex
+- hash binary input from Base64
+- verify an expected MD5 digest
+- view help/about MD5 guidance
+
+For file hashing, you can paste a normal path, a quoted path, or a shell-pasted path with escaped spaces.
 
 ## Repository Layout
 
