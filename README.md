@@ -4,15 +4,15 @@ A .NET 10 solution for building a terminal-based MD5 hashing application in C#. 
 
 ## Status
 
-The repository is currently scaffolded and buildable. The solution structure, shared build configuration, and test project are in place, but the MD5 engine and TUI workflows have not been implemented yet.
+The repository now has a working MD5 core, an interactive console application, and automated tests for both the core hashing behavior and the primary TUI flows.
 
 Current state:
 
 - Solution and projects target `.NET 10`
-- `src/Md5.Core` exists as the hashing library project
-- `src/Md5.Tui` exists as the terminal application project
-- `tests/Md5.Core.Tests` exists as the unit test project
-- The app and test code are still placeholder implementations
+- `src/Md5.Core` contains the MD5 engine, padding, state, digest formatting, and parsing helpers
+- `src/Md5.Tui` contains the interactive console application and console adapter abstraction
+- `tests/Md5.Core.Tests` covers RFC vectors, streaming, file hashing, and parsing behavior
+- `tests/Md5.Tui.Tests` covers text, file, hex, Base64, verification, help, and validation flows
 
 ## Goals
 
@@ -25,11 +25,20 @@ Current state:
 
 The solution is organized into three primary projects:
 
-- `src/Md5.Core`: core hashing logic, byte processing, digest formatting, and reusable parsing helpers
-- `src/Md5.Tui`: terminal user interface, input collection, validation, and result presentation
+- `src/Md5.Core`: core hashing logic, byte processing, digest formatting, padding, state handling, and reusable parsing helpers
+- `src/Md5.Tui`: terminal user interface, input collection, validation, result presentation, and help/about content
 - `tests/Md5.Core.Tests`: unit tests for RFC vectors, boundary cases, streaming behavior, and parsing rules
+- `tests/Md5.Tui.Tests`: automated menu-flow tests using a fake console adapter
 
 This separation keeps the MD5 implementation isolated from console concerns and makes the hashing logic easier to validate and reuse.
+
+Notable internal core types:
+
+- `Md5Hasher`: public entrypoint for byte, stream, text, and file hashing
+- `Md5State`: 32-bit MD5 working state and per-block round processing
+- `Md5Padding`: RFC 1321 final block padding logic
+- `DigestFormatter`: lowercase hexadecimal and digest byte formatting
+- `Md5Accumulator`: streaming block accumulation and finalization
 
 ## Planned Functionality
 
@@ -40,6 +49,7 @@ The application is intended to support these workflows:
 - Hash binary data supplied as hexadecimal text
 - Hash binary data supplied as Base64 text
 - Verify whether an expected MD5 value matches the computed digest
+- Show help/about guidance describing MD5 limitations and intended usage
 
 All digest output should be rendered as lowercase hexadecimal.
 
@@ -53,7 +63,14 @@ High-level delivery order:
 2. Add stream and file hashing support
 3. Add binary input parsing for hex and Base64
 4. Build the TUI menu flows in `src/Md5.Tui`
-5. Replace placeholder tests with RFC vectors and negative cases
+5. Add automated coverage for both the core library and the TUI workflows
+
+Completed implementation highlights:
+
+- Streamed file hashing without full-file buffering
+- Verification mode with normalized digest comparison
+- Metadata-rich result views for text, file, hex, and Base64 inputs
+- Console help/about flow that documents MD5 limitations
 
 ## Build and Test
 
@@ -79,7 +96,8 @@ dotnet test md5_cs_implementation.sln
 │   ├── Md5.Core/
 │   └── Md5.Tui/
 ├── tests/
-│   └── Md5.Core.Tests/
+│   ├── Md5.Core.Tests/
+│   └── Md5.Tui.Tests/
 ├── Directory.Build.props
 ├── global.json
 └── md5_cs_implementation.sln

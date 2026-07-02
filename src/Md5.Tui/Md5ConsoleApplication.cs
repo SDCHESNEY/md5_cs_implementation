@@ -178,7 +178,8 @@ public sealed class Md5ConsoleApplication
             "Text",
             $"{text.Length} characters, {byteCount} UTF-8 bytes",
             _hasher.ComputeHexFromText(text),
-            byteCount);
+            byteCount,
+            ["Encoding   : UTF-8"]);
     }
 
     private HashResult? BuildFileResult()
@@ -200,7 +201,8 @@ public sealed class Md5ConsoleApplication
                 "File",
                 fileInfo.FullName,
                 _hasher.ComputeHexFromFile(fileInfo.FullName),
-                fileInfo.Length);
+                fileInfo.Length,
+                ["Mode       : Streamed file read", $"File name  : {fileInfo.Name}"]);
         }
         catch (FileNotFoundException)
         {
@@ -239,7 +241,8 @@ public sealed class Md5ConsoleApplication
             "Binary (hex)",
             "Parsed from hexadecimal input",
             _hasher.ComputeHex(bytes),
-            bytes.LongLength);
+            bytes.LongLength,
+            ["Encoding   : Hexadecimal", "Parsing    : Whitespace-tolerant"]);
     }
 
     private HashResult? BuildBase64Result()
@@ -257,7 +260,8 @@ public sealed class Md5ConsoleApplication
             "Binary (Base64)",
             "Parsed from Base64 input",
             _hasher.ComputeHex(bytes),
-            bytes.LongLength);
+            bytes.LongLength,
+            ["Encoding   : Base64", "Parsing    : Standard Base64 decode"]);
     }
 
     private static string NormalizePath(string? rawPath)
@@ -279,6 +283,11 @@ public sealed class Md5ConsoleApplication
         _console.WriteLine($"Summary    : {result.Summary}");
         _console.WriteLine($"Byte count : {result.ByteLength}");
         _console.WriteLine($"MD5        : {result.Digest}");
+
+        foreach (var detail in result.Details)
+        {
+            _console.WriteLine(detail);
+        }
 
         if (expectedDigest is not null && isMatch is not null)
         {
@@ -303,5 +312,5 @@ public sealed class Md5ConsoleApplication
         _console.ReadLine();
     }
 
-    private sealed record HashResult(string InputType, string Summary, string Digest, long ByteLength);
+    private sealed record HashResult(string InputType, string Summary, string Digest, long ByteLength, IReadOnlyList<string> Details);
 }

@@ -300,6 +300,11 @@ The main menu should provide these actions:
 4. Compare normalized values.
 5. Display `MATCH` or `MISMATCH` with both values.
 
+Implemented behavior:
+
+- Expected digests are trimmed, normalized to lowercase, and validated for 32-character hexadecimal format before comparison.
+- Invalid expected digest input returns a user-facing validation message and returns the user to a recoverable menu state.
+
 ### 10.6 Result Presentation
 
 The result screen should show:
@@ -309,6 +314,22 @@ The result screen should show:
 - Digest
 - Verification status when relevant
 - Any parsing details helpful to the user
+
+Implemented behavior:
+
+- Text results include explicit UTF-8 metadata.
+- File results include streamed-read metadata and file name context.
+- Binary results include input encoding and parsing details.
+
+### 10.7 Help / About Flow
+
+The TUI includes a help/about screen that should:
+
+1. Explain that MD5 produces a 128-bit digest shown as lowercase hexadecimal.
+2. Summarize the supported input types.
+3. Note that file hashing is streamed.
+4. Clearly state that MD5 is not suitable for modern cryptographic security use cases.
+5. Return the user to the main menu after acknowledgement.
 
 ## 11. Data and Control Flow
 
@@ -491,6 +512,18 @@ If full TUI automation is expensive early on, prioritize:
 - core correctness tests
 - parsing tests
 - thin UI orchestration tests where feasible
+
+Current automated coverage includes:
+
+- text hashing flow
+- file hashing flow
+- quoted and escaped-space file path normalization
+- missing-file or missing-directory error handling
+- valid and invalid hex input flows
+- valid and invalid Base64 input flows
+- verification match and mismatch flows
+- invalid expected-digest validation
+- help/about screen rendering
 
 ### 15.5 Cross-Verification Tests
 
